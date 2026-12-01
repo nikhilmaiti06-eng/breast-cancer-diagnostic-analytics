@@ -1,0 +1,72 @@
+---
+title: "Breast Cancer Diagnostic Analytics"
+subtitle: "Exploratory analysis, regression, machine learning and screening threshold"
+author: "Ritam Kumar Maity, M.Sc. Data Science, Chennai Mathematical Institute"
+output:
+  pdf_document:
+    latex_engine: xelatex
+    toc: false
+geometry: margin=2.2cm
+fontsize: 11pt
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE, out.width = "85%", fig.align = "center")
+o <- function(f) read.csv(file.path("..", "outputs", f), check.names = FALSE)
+comp <- o("model_comparison.csv"); eff <- o("effect_sizes.csv"); lg <- o("logistic_coefficients.csv"); lm_p <- o("linear_regression_performance.csv")
+lm_c <- o("linear_regression_coefficients.csv"); topk <- o("auc_vs_features.csv")
+```
+
+# 1. Problem and data
+
+Fine-needle biopsies of breast masses are digitised and ten measurements of each cell nucleus (radius, texture, perimeter, area, smoothness, compactness, concavity, concave points, symmetry, fractal dimension) are summarised as a mean, a standard error and a worst value, giving 30 features per patient. The Breast Cancer Wisconsin (Diagnostic) dataset has 569 patients, 212 malignant (37.3%) and 357 benign, with no missing values. Source: https://www.kaggle.com/datasets/uciml/breast-cancer-wisconsin-data
+
+The questions are: which measurements separate malignant from benign tumours, how well can they be predicted, and how should a screening threshold be set when a missed cancer is much worse than a false alarm?
+
+# 2. Exploratory analysis
+
+```{r, fig.cap="Six most separating measurements"}
+knitr::include_graphics("../figures/02_top_features.png")
+```
+
+The largest effect sizes are `r eff$feature[1]` (d = `r round(eff$cohens_d[1], 2)`), `r eff$feature[2]` (d = `r round(eff$cohens_d[2], 2)`) and `r eff$feature[3]` (d = `r round(eff$cohens_d[3], 2)`). Malignant tumours are larger, with more concave outlines. Radius, perimeter and area are almost the same measurement (r above 0.98), so models must not include all three. Principal components analysis shows that 10 components hold 95% of the variance of the 30 features.
+
+```{r, fig.cap="Correlation among the ten mean measurements"}
+knitr::include_graphics("../figures/04_correlation.png")
+```
+
+# 3. Regression
+
+**Linear regression.** To see what explains tumour size, log(area mean) was regressed on texture, smoothness, concavity, symmetry, fractal dimension and the diagnosis. R-squared is `r round(lm_p$r2, 2)`, the residual standard deviation is `r round(lm_p$rmse_log, 2)` log units and the largest VIF is `r round(lm_p$max_vif, 1)`. Holding shape and texture fixed, a malignant tumour has about `r round(lm_c$pct_effect[lm_c$term == "malignant"], 0)`% larger area. Concavity and fractal dimension are the strongest shape predictors. Residuals are slightly non-normal (Shapiro-Wilk p = 0.003), which is tolerable with 569 observations.
+
+**Logistic regression.** The probability of malignancy was modelled from five standardised predictors (area worst, concave points worst, texture worst, smoothness worst, symmetry worst). McFadden R-squared is 0.88. Odds ratios per one standard deviation are `r paste(sprintf("%s %.1f", gsub("_", " ", lg$term), lg$odds_ratio), collapse = "; ")`. The odds ratio for area worst is extremely large with a very wide interval because size almost perfectly separates the classes, so its exact value should not be trusted; its direction and significance can be.
+
+```{r, fig.cap="Odds ratios with 95% confidence intervals (log scale)"}
+knitr::include_graphics("../figures/06_logistic_odds_ratios.png")
+```
+
+# 4. Machine learning
+
+Four models were compared with 5-fold cross-validation repeated five times, so every patient is predicted by a model that never saw them.
+
+```{r}
+t <- comp[, c("model", "auc_cv_mean", "auc_cv_sd", "sensitivity", "specificity", "brier")]
+names(t) <- c("Model", "AUC", "AUC SD", "Sensitivity", "Specificity", "Brier"); t[, -1] <- round(t[, -1], 3)
+knitr::kable(t, caption = "Cross-validated performance (threshold 0.5 for sensitivity and specificity)")
+```
+
+All models reach an AUC near 0.99 and differ by about 0.3 points, which is within the noise for this sample size. The simple logistic model therefore competes with boosting while staying explainable. Random forest permutation importance is led by perimeter worst, radius worst, area worst and concave points worst.
+
+```{r, fig.cap="ROC curves (out-of-fold predictions)"}
+knitr::include_graphics("../figures/08_roc_curves.png")
+```
+
+Using only the top 8 to 12 features gives an AUC of about 0.99 (`r sprintf("%.3f", topk$auc[topk$k == 8])` with 8, `r sprintf("%.3f", topk$auc[topk$k == 12])` with 12), compared with `r sprintf("%.3f", topk$auc[topk$k == 1])` for a single feature.
+
+# 5. Screening threshold
+
+If a missed cancer is treated as 10 times worse than a false alarm, the best cut-off for the compact logistic model is about 0.09 rather than 0.5: missed cancers fall from 9 to 2 and false alarms rise from 6 to 32, reducing total cost from 96 to 52. The dashboard lets the reader change this ratio and the threshold.
+
+# 6. Limitations
+
+The data are from one study of patients already referred for biopsy. They say little about screening an unselected population. With 569 patients, differences between models are not statistically meaningful. Cost ratios are assumptions. This is an educational analysis, not a diagnostic tool.
