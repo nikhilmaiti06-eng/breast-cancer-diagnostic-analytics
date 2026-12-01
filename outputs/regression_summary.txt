@@ -1,0 +1,63 @@
+=== Linear regression: log(area_mean) ===
+
+Call:
+lm(formula = log_area ~ . - area_mean, data = lm_d)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-0.89602 -0.13807 -0.00576  0.13092  0.71849 
+
+Coefficients:
+                         Estimate Std. Error t value Pr(>|t|)    
+(Intercept)              8.411745   0.107109  78.535  < 2e-16 ***
+texture_mean            -0.002992   0.002298  -1.302  0.19340    
+smoothness_mean          2.921584   0.913702   3.198  0.00146 ** 
+concavity_mean           3.870398   0.179861  21.519  < 2e-16 ***
+symmetry_mean           -0.878861   0.413947  -2.123  0.03418 *  
+fractal_dimension_mean -40.737782   1.733407 -23.502  < 2e-16 ***
+malignant                0.272131   0.029072   9.361  < 2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.2083 on 562 degrees of freedom
+Multiple R-squared:  0.816,	Adjusted R-squared:  0.8141 
+F-statistic: 415.5 on 6 and 562 DF,  p-value: < 2.2e-16
+
+Max VIF: 2.69 
+Shapiro-Wilk on residuals p = 0.00274 
+
+A malignant tumour is on average 31.3 % larger in area, other measures equal.
+
+=== Logistic regression (5 standardised predictors) ===
+
+Call:
+glm(formula = malignant ~ ., family = binomial, data = Zs)
+
+Coefficients:
+                     Estimate Std. Error z value Pr(>|z|)    
+(Intercept)          -0.02534    0.36299  -0.070  0.94435    
+area_worst            8.14944    1.33999   6.082 1.19e-09 ***
+concave_points_worst  2.02393    0.77972   2.596  0.00944 ** 
+texture_worst         1.70229    0.35233   4.832 1.35e-06 ***
+smoothness_worst      1.13257    0.44277   2.558  0.01053 *  
+symmetry_worst        0.41874    0.31417   1.333  0.18259    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 751.440  on 568  degrees of freedom
+Residual deviance:  87.987  on 563  degrees of freedom
+AIC: 99.987
+
+Number of Fisher Scoring iterations: 9
+
+Odds ratios per one standard deviation:
+                 term odds_ratio     lo       hi
+           area_worst    3461.45 336.48 68130.17
+ concave_points_worst       7.57   1.82    39.55
+        texture_worst       5.49   2.89    11.72
+     smoothness_worst       3.10   1.36     7.85
+       symmetry_worst       1.52   0.84     2.98
+McFadden R2: 0.883 
+VIF: area_worst 2.79; concave_points_worst 4.07; texture_worst 1.19; smoothness_worst 1.73; symmetry_worst 1.55 

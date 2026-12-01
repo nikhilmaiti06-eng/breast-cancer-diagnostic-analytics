@@ -1,0 +1,26 @@
+Rows: 569  Features: 30  Missing values: 0 
+
+   Benign Malignant 
+      357       212 
+
+   Benign Malignant 
+    0.627     0.373 
+
+Top effect sizes (Cohen's d, malignant minus benign):
+                feature group mean_benign mean_malignant cohens_d  p_value
+1  concave_points_worst worst      0.0744          0.182     2.69 1.06e-96
+2       perimeter_worst worst     87.0059        141.370     2.60 1.03e-72
+3   concave_points_mean  mean      0.0257          0.088     2.55 3.13e-71
+4          radius_worst worst     13.3798         21.135     2.54 3.56e-71
+5        perimeter_mean  mean     78.0754        115.365     2.29 1.02e-66
+6            area_worst worst    558.8994       1422.286     2.23 4.94e-54
+7           radius_mean  mean     12.1465         17.463     2.21 1.68e-64
+8             area_mean  mean    462.7902        978.376     2.08 3.28e-52
+9        concavity_mean  mean      0.0461          0.161     2.00 3.74e-58
+10      concavity_worst worst      0.1662          0.451     1.81 9.85e-59
+
+Correlation radius/perimeter/area (mean): 0.998 0.987 
+Pairs with |r| > 0.9 among all 30 features: 21 of 435 
+
+Variance explained: PC1 0.443  PC2 0.19  first 5: 0.847  first 10: 0.952 
+Components needed for 95% variance: 10 
